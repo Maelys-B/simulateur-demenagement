@@ -13,7 +13,7 @@ export default function Login({ onConnexion, onAllerVersInscription }) {
     setErreur('');
 
     try {
-      const reponse = await fetch('http://localhost:3000/api/auth/login', {
+      const reponse = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, mot_de_passe: motDePasse }),
@@ -73,7 +73,9 @@ export default function Login({ onConnexion, onAllerVersInscription }) {
         </div>
       </div>
 
-      <button type="submit" className="btn btn-primary">Se connecter</button>
+      <button type="submit" className="btn btn-primary">
+        Se connecter
+      </button>
 
       <button type="button" className="login-lien" onClick={onAllerVersInscription}>
         Pas encore de compte ? S'inscrire

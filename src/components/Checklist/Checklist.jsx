@@ -21,7 +21,7 @@ export default function Checklist({ taches, setTaches, demenagementId }) {
 
   async function toggleComplete(tache) {
     try {
-      await fetch(`http://localhost:3000/api/checklist/${tache.id}`, {
+      await fetch(`/api/checklist/${tache.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -46,7 +46,7 @@ export default function Checklist({ taches, setTaches, demenagementId }) {
     if (!nouvelleTache.titre.trim() || !nouvelleTache.dateLimite) return;
 
     try {
-      const reponse = await fetch('http://localhost:3000/api/checklist', {
+      const reponse = await fetch('/api/checklist', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -90,7 +90,7 @@ export default function Checklist({ taches, setTaches, demenagementId }) {
 
   async function supprimerTache(id, titreSupprime) {
     try {
-      await fetch(`http://localhost:3000/api/checklist/${id}`, {
+      await fetch(`/api/checklist/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
@@ -151,7 +151,9 @@ export default function Checklist({ taches, setTaches, demenagementId }) {
             <div className="chk-card-item">
               <div className="chk-section-badge">
                 <div className="chk-section-texte">
-                  <span className={`chk-item-title ${tache.complete ? 'chk-item-title--done' : ''}`}>
+                  <span
+                    className={`chk-item-title ${tache.complete ? 'chk-item-title--done' : ''}`}
+                  >
                     {tache.titre}
                   </span>
                   <span className="chk-item-description">{tache.description}</span>

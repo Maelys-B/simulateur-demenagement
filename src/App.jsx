@@ -1,10 +1,15 @@
 import { Calendar, Download, Trash2, Truck, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import Login from './components/Auth/Login';
+import Register from './components/Auth/Register';
 import Calculs from './components/Calculs/Calculs';
 import Checklist from './components/Checklist/Checklist';
 import Comparaison from './components/Comparaison/Comparaison';
+import ConfirmModal from './components/ConfirmModal/ConfirmModal';
+import MesDemenagements from './components/Demenagements/MesDemenagements';
 import Inventaire from './components/Inventaire/Inventaire';
 import Navigation from './components/Navigation/Navigation';
+import ProfilPopup from './components/Profil/ProfilPopup';
 import ProfilPanel from './components/ProfilPanel/ProfilPanel';
 import {
   calculerBudgetPro,
@@ -17,13 +22,8 @@ import {
   determinerCamion,
   determinerPersonne,
 } from './utils/calculs';
-import { genererPDF } from './utils/exportPDF';
-import ConfirmModal from './components/ConfirmModal/ConfirmModal';
-import Login from './components/Auth/Login';
-import Register from './components/Auth/Register';
-import MesDemenagements from './components/Demenagements/MesDemenagements';
-import ProfilPopup from './components/Profil/ProfilPopup';
 import { TACHES_PREDEFINIES } from './utils/checklist';
+import { genererPDF } from './utils/exportPDF';
 
 const TITRES_TACHES_PREDEFINIES = new Set(TACHES_PREDEFINIES.map((t) => t.titre));
 
@@ -104,10 +104,10 @@ function App() {
   async function chargerInventaire(id) {
     try {
       const [reponsePieces, reponseObjets] = await Promise.all([
-        fetch('http://localhost:3000/api/pieces', {
+        fetch('/api/pieces', {
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         }),
-        fetch('http://localhost:3000/api/objets', {
+        fetch('/api/objets', {
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         }),
       ]);
@@ -132,7 +132,7 @@ function App() {
 
   async function chargerChecklist(id) {
     try {
-      const reponse = await fetch('http://localhost:3000/api/checklist', {
+      const reponse = await fetch('/api/checklist', {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
 
@@ -158,7 +158,7 @@ function App() {
   useEffect(() => {
     if (!demenagementId) return;
 
-    fetch(`http://localhost:3000/api/demenagements/${demenagementId}`, {
+    fetch(`/api/demenagements/${demenagementId}`, {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
     })
       .then((reponse) => reponse.json())
@@ -180,7 +180,7 @@ function App() {
 
   async function sauvegarderDemenagement() {
     try {
-      await fetch(`http://localhost:3000/api/demenagements/${demenagementId}`, {
+      await fetch(`/api/demenagements/${demenagementId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -236,13 +236,13 @@ function App() {
     try {
       await Promise.all([
         ...pieces.map((piece) =>
-          fetch(`http://localhost:3000/api/pieces/${piece.id}`, {
+          fetch(`/api/pieces/${piece.id}`, {
             method: 'DELETE',
             headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
           }),
         ),
         ...tachesPerso.map((tache) =>
-          fetch(`http://localhost:3000/api/checklist/${tache.id}`, {
+          fetch(`/api/checklist/${tache.id}`, {
             method: 'DELETE',
             headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
           }),
@@ -309,123 +309,123 @@ function App() {
     );
   } else {
     contenu = (
-    <div className="app-wrapper">
-      <div inert={popupProfilOuvert}>
-      <header className="header-card">
-        <div>
-          <h1 className="header-title">
-            <span className="icon icon-title">
-              <Truck size={30} />
-              <span
-                className="header-title-input"
-                contentEditable
-                suppressContentEditableWarning
-                role="textbox"
-                aria-label="Titre du déménagement, modifiable"
-                tabIndex={0}
-                onBlur={(e) => setTitre(e.currentTarget.textContent)}
-              >
-                {titre}
-              </span>
-            </span>
-          </h1>
-          <div className="flex">
-            <Calendar size={16} color="#4A5565" />
-            <div className="header-date-wrapper">
-              <input
-                type="date"
-                min="2000-01-01"
-                max="9999-12-31"
-                className="header-date"
-                aria-label="Date de déménagement"
-                value={profil.dateDemenagement}
-                onChange={(e) => setProfil({ ...profil, dateDemenagement: e.target.value })}
-              />
+      <div className="app-wrapper">
+        <div inert={popupProfilOuvert}>
+          <header className="header-card">
+            <div>
+              <h1 className="header-title">
+                <span className="icon icon-title">
+                  <Truck size={30} />
+                  <span
+                    className="header-title-input"
+                    contentEditable
+                    suppressContentEditableWarning
+                    role="textbox"
+                    aria-label="Titre du déménagement, modifiable"
+                    tabIndex={0}
+                    onBlur={(e) => setTitre(e.currentTarget.textContent)}
+                  >
+                    {titre}
+                  </span>
+                </span>
+              </h1>
+              <div className="flex">
+                <Calendar size={16} color="#4A5565" />
+                <div className="header-date-wrapper">
+                  <input
+                    type="date"
+                    min="2000-01-01"
+                    max="9999-12-31"
+                    className="header-date"
+                    aria-label="Date de déménagement"
+                    value={profil.dateDemenagement}
+                    onChange={(e) => setProfil({ ...profil, dateDemenagement: e.target.value })}
+                  />
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
 
-        <div className="header-actions">
-          <button
-            className="btn-theme-toggle"
-            type="button"
-            onClick={() => setPopupProfilOuvert(true)}
-            aria-label="Ouvrir le profil"
-          >
-            <User size={20} />
-          </button>
-          <button className="btn btn-pdf" type="button" onClick={exporterPDF}>
-            <span className="icon">
-              <Download size={20} /> Exporter en PDF
-            </span>
-          </button>
-          <button
-            className="btn btn-reset"
-            type="button"
-            onClick={() =>
-              setConfirmation({
-                message: `Voulez-vous tout réinitialiser ?`,
-                onConfirmer: () => {
-                  reinitialiser();
-                  setConfirmation(null);
-                  setAnnonce('Vous avez réinitialisé le déménagement');
-                },
-              })
-            }
-          >
-            <span className="icon">
-              <Trash2 size={20} /> Réinitialiser
-            </span>
-          </button>
-        </div>
-      </header>
-      <Navigation ongletActif={ongletActif} setOngletActif={setOngletActif} />
-      <div className="app-content">
-        <main className="app-main">
-          {ongletActif === 'inventaire' && (
-            <Inventaire pieces={pieces} setPieces={setPieces} demenagementId={demenagementId} />
-          )}
-          {ongletActif === 'calculs' && (
-            <Calculs
-              pieces={pieces}
-              profil={profil}
-              formule={formule}
-              setFormule={setFormule}
-              melangerCartons={melangerCartons}
-              setMelangerCartons={setMelangerCartons}
+            <div className="header-actions">
+              <button
+                className="btn-theme-toggle"
+                type="button"
+                onClick={() => setPopupProfilOuvert(true)}
+                aria-label="Ouvrir le profil"
+              >
+                <User size={20} />
+              </button>
+              <button className="btn btn-pdf" type="button" onClick={exporterPDF}>
+                <span className="icon">
+                  <Download size={20} /> Exporter en PDF
+                </span>
+              </button>
+              <button
+                className="btn btn-reset"
+                type="button"
+                onClick={() =>
+                  setConfirmation({
+                    message: `Voulez-vous tout réinitialiser ?`,
+                    onConfirmer: () => {
+                      reinitialiser();
+                      setConfirmation(null);
+                      setAnnonce('Vous avez réinitialisé le déménagement');
+                    },
+                  })
+                }
+              >
+                <span className="icon">
+                  <Trash2 size={20} /> Réinitialiser
+                </span>
+              </button>
+            </div>
+          </header>
+          <Navigation ongletActif={ongletActif} setOngletActif={setOngletActif} />
+          <div className="app-content">
+            <main className="app-main">
+              {ongletActif === 'inventaire' && (
+                <Inventaire pieces={pieces} setPieces={setPieces} demenagementId={demenagementId} />
+              )}
+              {ongletActif === 'calculs' && (
+                <Calculs
+                  pieces={pieces}
+                  profil={profil}
+                  formule={formule}
+                  setFormule={setFormule}
+                  melangerCartons={melangerCartons}
+                  setMelangerCartons={setMelangerCartons}
+                />
+              )}
+              {ongletActif === 'comparaison' && (
+                <Comparaison budgetSolo={budgetSolo} budgetPro={budgetPro} />
+              )}
+              {ongletActif === 'check-list' && (
+                <Checklist taches={taches} setTaches={setTaches} demenagementId={demenagementId} />
+              )}
+            </main>
+            <ProfilPanel profil={profil} setProfil={setProfil} />
+          </div>
+
+          {confirmation && (
+            <ConfirmModal
+              titre="SUPPRESSION"
+              message={confirmation.message}
+              onConfirmer={confirmation.onConfirmer}
+              onAnnuler={() => setConfirmation(null)}
             />
           )}
-          {ongletActif === 'comparaison' && (
-            <Comparaison budgetSolo={budgetSolo} budgetPro={budgetPro} />
-          )}
-          {ongletActif === 'check-list' && (
-            <Checklist taches={taches} setTaches={setTaches} demenagementId={demenagementId} />
-          )}
-        </main>
-        <ProfilPanel profil={profil} setProfil={setProfil} />
-      </div>
+        </div>
 
-      {confirmation && (
-        <ConfirmModal
-          titre="SUPPRESSION"
-          message={confirmation.message}
-          onConfirmer={confirmation.onConfirmer}
-          onAnnuler={() => setConfirmation(null)}
-        />
-      )}
+        {popupProfilOuvert && (
+          <ProfilPopup
+            theme={theme}
+            onToggleTheme={toggleTheme}
+            onDeconnexion={deconnexion}
+            onSelectionner={selectionnerDemenagement}
+            onFermer={() => setPopupProfilOuvert(false)}
+            onAnnoncer={setAnnonce}
+          />
+        )}
       </div>
-
-      {popupProfilOuvert && (
-        <ProfilPopup
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          onDeconnexion={deconnexion}
-          onSelectionner={selectionnerDemenagement}
-          onFermer={() => setPopupProfilOuvert(false)}
-          onAnnoncer={setAnnonce}
-        />
-      )}
-    </div>
     );
   }
 

@@ -27,7 +27,7 @@ export default function MesDemenagements({
 
   async function chargerDemenagements() {
     try {
-      const reponse = await fetch('http://localhost:3000/api/demenagements', {
+      const reponse = await fetch('/api/demenagements', {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
 
@@ -49,7 +49,7 @@ export default function MesDemenagements({
       const dateLimite = new Date(dateDemenagementChoisie);
       dateLimite.setDate(dateLimite.getDate() - tache.joursAvant);
 
-      return fetch('http://localhost:3000/api/checklist', {
+      return fetch('/api/checklist', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -72,7 +72,7 @@ export default function MesDemenagements({
     e.preventDefault();
 
     try {
-      const reponse = await fetch('http://localhost:3000/api/demenagements', {
+      const reponse = await fetch('/api/demenagements', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -103,13 +103,17 @@ export default function MesDemenagements({
 
   async function modifierDemenagement(id, nouveauNom, nouvelleDate, nouveauType) {
     try {
-      const reponse = await fetch(`http://localhost:3000/api/demenagements/${id}`, {
+      const reponse = await fetch(`/api/demenagements/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${localStorage.getItem('token')}`,
         },
-        body: JSON.stringify({ nom: nouveauNom, date_demenagement: nouvelleDate, type_profil: nouveauType }),
+        body: JSON.stringify({
+          nom: nouveauNom,
+          date_demenagement: nouvelleDate,
+          type_profil: nouveauType,
+        }),
       });
 
       const data = await reponse.json();
@@ -127,7 +131,7 @@ export default function MesDemenagements({
 
   async function supprimerDemenagement(id, nomSupprime) {
     try {
-      const reponse = await fetch(`http://localhost:3000/api/demenagements/${id}`, {
+      const reponse = await fetch(`/api/demenagements/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
@@ -148,7 +152,6 @@ export default function MesDemenagements({
 
   return (
     <div className={dansPopup ? 'mes-demenagements mes-demenagements--popup' : 'mes-demenagements'}>
-
       {!dansPopup && (
         <div className="mes-demenagements-header">
           <h2>Mes déménagements</h2>
@@ -199,31 +202,30 @@ export default function MesDemenagements({
       </ul>
 
       {erreur && <p className="mes-demenagements-erreur">{erreur}</p>}
-        
-        
+
       <form className="mes-demenagements-form" onSubmit={creerDemenagement}>
-        <div className='mes-demenagements-date'> 
+        <div className="mes-demenagements-date">
           <h3>Commencer un nouveau déménagement</h3>
           <input
-          type="text"
-          className="input"
-          placeholder="Nom du déménagement"
-          value={nom}
-          onChange={(e) => setNom(e.target.value)}
-          required
-          aria-label='Entrer le nom du déménagement que vous souhaitez créer'
-        />
+            type="text"
+            className="input"
+            placeholder="Nom du déménagement"
+            value={nom}
+            onChange={(e) => setNom(e.target.value)}
+            required
+            aria-label="Entrer le nom du déménagement que vous souhaitez créer"
+          />
         </div>
-        <div className='mes-demenagements-date'>
-        <label htmlFor='date'>Quand déménagez-vous ?</label>
-        <input
-          type="date"
-          className="input"
-          value={dateDemenagement}
-          onChange={(e) => setDateDemenagement(e.target.value)}
-          required
-          aria-label='Entrer la date du déménagement que vous souhaitez créer'
-        />
+        <div className="mes-demenagements-date">
+          <label htmlFor="date">Quand déménagez-vous ?</label>
+          <input
+            type="date"
+            className="input"
+            value={dateDemenagement}
+            onChange={(e) => setDateDemenagement(e.target.value)}
+            required
+            aria-label="Entrer la date du déménagement que vous souhaitez créer"
+          />
         </div>
         <button type="submit" className="btn btn-primary">
           Créer
@@ -238,7 +240,6 @@ export default function MesDemenagements({
           onAnnuler={() => setConfirmation(null)}
         />
       )}
-
     </div>
   );
 }

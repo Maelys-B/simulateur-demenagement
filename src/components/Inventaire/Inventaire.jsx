@@ -22,7 +22,7 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
 
   async function chargerObjetsPersonnels() {
     try {
-      const reponse = await fetch('http://localhost:3000/api/objets-personnels', {
+      const reponse = await fetch('/api/objets-personnels', {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
 
@@ -43,7 +43,7 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
     if (value === '') return;
 
     try {
-      const reponse = await fetch('http://localhost:3000/api/pieces', {
+      const reponse = await fetch('/api/pieces', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -70,7 +70,7 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
 
   async function ajouterObjet(pieceId, objetSelectionne, quantite) {
     try {
-      const reponse = await fetch('http://localhost:3000/api/objets', {
+      const reponse = await fetch('/api/objets', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -112,7 +112,7 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
 
   async function ajouterObjetAEmballer(pieceId, objetAEmballerSelectionne, quantiteEmballer) {
     try {
-      const reponse = await fetch('http://localhost:3000/api/objets', {
+      const reponse = await fetch('/api/objets', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -155,10 +155,11 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
     }
   }
   async function ajouterObjetPerso() {
-    const volume = Math.round(((Number(persoH) * Number(persoL) * Number(persol)) / 1000000) * 1000) / 1000;
+    const volume =
+      Math.round(((Number(persoH) * Number(persoL) * Number(persol)) / 1000000) * 1000) / 1000;
 
     try {
-      const reponse = await fetch('http://localhost:3000/api/objets-personnels', {
+      const reponse = await fetch('/api/objets-personnels', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -197,7 +198,7 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
 
   async function supprimerPiece(pieceId, nomSupprime) {
     try {
-      await fetch(`http://localhost:3000/api/pieces/${pieceId}`, {
+      await fetch(`/api/pieces/${pieceId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
@@ -211,7 +212,7 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
 
   async function supprimerObjet(pieceId, objetID) {
     try {
-      await fetch(`http://localhost:3000/api/objets/${objetID}`, {
+      await fetch(`/api/objets/${objetID}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
@@ -230,7 +231,7 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
 
   async function supprimerObjetAEmballer(pieceId, objetID) {
     try {
-      await fetch(`http://localhost:3000/api/objets/${objetID}`, {
+      await fetch(`/api/objets/${objetID}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
