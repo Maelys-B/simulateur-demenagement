@@ -1,18 +1,7 @@
 import { Clock, Euro, Package, Shuffle, Truck, Users } from 'lucide-react';
-import {
-  FORMULES_PRO,
-  PRIX_CARTONS,
-  calculerBudgetPro,
-  calculerBudgetSolo,
-  calculerCartons,
-  calculerCartonsGlobal,
-  calculerTemps,
-  calculerVolume,
-  calculerVolumeAEmballer,
-  determinerCamion,
-  determinerPersonne,
-} from '../../utils/calculs';
+import { FORMULES_PRO, PRIX_CARTONS } from '../../utils/calculs';
 import './Calculs.css';
+import useCalculs from './useCalculs';
 
 export default function Calculs({
   pieces,
@@ -22,52 +11,17 @@ export default function Calculs({
   melangerCartons,
   setMelangerCartons,
 }) {
-  const volumeTotal = calculerVolume(pieces);
-  const volumeAEmballer = calculerVolumeAEmballer(pieces);
-  const tailleCamion = determinerCamion(volumeTotal * 1.15);
-  const personneReco = determinerPersonne(volumeTotal);
-  const tempsEstime = calculerTemps(
+  const {
     volumeTotal,
-    volumeAEmballer,
-    profil.distance,
-    profil.nbPersonnes,
-  );
-  const cartonsParPiece = calculerCartons(pieces);
-  const cartonsGlobal = calculerCartonsGlobal(pieces);
-
-  const coutCartons = melangerCartons
-    ? cartonsGlobal.petit.nb * PRIX_CARTONS.petit +
-      cartonsGlobal.standard.nb * PRIX_CARTONS.standard +
-      cartonsGlobal.grand.nb * PRIX_CARTONS.grand
-    : cartonsParPiece.reduce(
-        (acc, p) =>
-          acc +
-          p.petit.nb * PRIX_CARTONS.petit +
-          p.standard.nb * PRIX_CARTONS.standard +
-          p.grand.nb * PRIX_CARTONS.grand,
-        0,
-      );
-
-  const totalCartons = melangerCartons
-    ? {
-        petit: cartonsGlobal.petit.nb,
-        standard: cartonsGlobal.standard.nb,
-        grand: cartonsGlobal.grand.nb,
-      }
-    : {
-        petit: cartonsParPiece.reduce((acc, p) => acc + p.petit.nb, 0),
-        standard: cartonsParPiece.reduce((acc, p) => acc + p.standard.nb, 0),
-        grand: cartonsParPiece.reduce((acc, p) => acc + p.grand.nb, 0),
-      };
-  const budgetSolo = calculerBudgetSolo(volumeTotal, profil.distance, coutCartons);
-  const budgetPro = calculerBudgetPro(
-    volumeTotal,
-    profil.distance,
-    profil.etage,
-    profil.ascenseur,
-    formule,
-    profil.parking,
-  );
+    tailleCamion,
+    personneReco,
+    tempsEstime,
+    cartonsParPiece,
+    coutCartons,
+    totalCartons,
+    budgetSolo,
+    budgetPro,
+  } = useCalculs({ pieces, profil, formule, melangerCartons });
 
   return (
     <div>
