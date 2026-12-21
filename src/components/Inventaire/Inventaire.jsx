@@ -1,5 +1,7 @@
 import { Package, PackagePlus, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import * as objetService from '../../services/objetService';
+import * as pieceService from '../../services/pieceService';
 import './Inventaire.css';
 import PieceCard from './PieceCard';
 import { OBJETS_A_EMBALLER, OBJETS_PREDEFINIS } from './listes';
@@ -22,11 +24,7 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
 
   async function chargerObjetsPersonnels() {
     try {
-      const reponse = await fetch('/api/objets-personnels', {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      });
-
-      const data = await reponse.json();
+      const data = await objetService.listerPersonnels();
 
       const persoMeubles = data.filter((o) => o.type === 'meuble');
       const persoEmballer = data.filter((o) => o.type === 'emballer');
@@ -43,23 +41,9 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
     if (value === '') return;
 
     try {
-      const reponse = await fetch('/api/pieces', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-        body: JSON.stringify({ demenagement_id: demenagementId, nom: value }),
-      });
+      const id = await pieceService.creer(demenagementId, value);
 
-      const data = await reponse.json();
-
-      if (!reponse.ok) {
-        console.error(data.erreur);
-        return;
-      }
-
-      const nouvellePiece = { id: data.id, nom: value, objets: [], objetsAEmballer: [] };
+      const nouvellePiece = { id, nom: value, objets: [], objetsAEmballer: [] };
       setPieces([nouvellePiece, ...pieces]);
       setAnnonce(`Vous avez ajouté la pièce ${value}`);
       setValue('');
@@ -70,30 +54,16 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
 
   async function ajouterObjet(pieceId, objetSelectionne, quantite) {
     try {
-      const reponse = await fetch('/api/objets', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-        body: JSON.stringify({
-          piece_id: pieceId,
-          nom: objetSelectionne.nom,
-          volume: objetSelectionne.volume,
-          quantite,
-          type: 'meuble',
-        }),
+      const id = await objetService.creer({
+        piece_id: pieceId,
+        nom: objetSelectionne.nom,
+        volume: objetSelectionne.volume,
+        quantite,
+        type: 'meuble',
       });
 
-      const data = await reponse.json();
-
-      if (!reponse.ok) {
-        console.error(data.erreur);
-        return;
-      }
-
       const nouvelObjet = {
-        id: data.id,
+        id,
         nom: objetSelectionne.nom,
         volume: objetSelectionne.volume,
         quantite,
@@ -112,31 +82,17 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
 
   async function ajouterObjetAEmballer(pieceId, objetAEmballerSelectionne, quantiteEmballer) {
     try {
-      const reponse = await fetch('/api/objets', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-        body: JSON.stringify({
-          piece_id: pieceId,
-          nom: objetAEmballerSelectionne.nom,
-          volume: objetAEmballerSelectionne.volume,
-          quantite: quantiteEmballer,
-          type: 'emballer',
-          carton: objetAEmballerSelectionne.carton,
-        }),
+      const id = await objetService.creer({
+        piece_id: pieceId,
+        nom: objetAEmballerSelectionne.nom,
+        volume: objetAEmballerSelectionne.volume,
+        quantite: quantiteEmballer,
+        type: 'emballer',
+        carton: objetAEmballerSelectionne.carton,
       });
 
-      const data = await reponse.json();
-
-      if (!reponse.ok) {
-        console.error(data.erreur);
-        return;
-      }
-
       const nouvelObjetAEmballer = {
-        id: data.id,
+        id,
         nom: objetAEmballerSelectionne.nom,
         volume: objetAEmballerSelectionne.volume,
         quantite: quantiteEmballer,
@@ -159,28 +115,14 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
       Math.round(((Number(persoH) * Number(persoL) * Number(persol)) / 1000000) * 1000) / 1000;
 
     try {
-      const reponse = await fetch('/api/objets-personnels', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-        body: JSON.stringify({
-          nom: persoNom,
-          volume,
-          type: persoType,
-          carton: persoType === 'emballer' ? persoCarton : null,
-        }),
+      const id = await objetService.creerPersonnel({
+        nom: persoNom,
+        volume,
+        type: persoType,
+        carton: persoType === 'emballer' ? persoCarton : null,
       });
 
-      const data = await reponse.json();
-
-      if (!reponse.ok) {
-        console.error(data.erreur);
-        return;
-      }
-
-      const nouvelObjet = { id: data.id, nom: persoNom, volume };
+      const nouvelObjet = { id, nom: persoNom, volume };
       if (persoType === 'meuble') {
         setListeObjets([...listeObjets, nouvelObjet]);
       } else {
@@ -198,10 +140,7 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
 
   async function supprimerPiece(pieceId, nomSupprime) {
     try {
-      await fetch(`/api/pieces/${pieceId}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      });
+      await pieceService.supprimer(pieceId);
 
       setPieces(pieces.filter((piece) => piece.id !== pieceId));
       setAnnonce(`Vous avez supprimé la pièce ${nomSupprime}`);
@@ -212,10 +151,7 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
 
   async function supprimerObjet(pieceId, objetID) {
     try {
-      await fetch(`/api/objets/${objetID}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      });
+      await objetService.supprimer(objetID);
 
       const nouvellesPieces = pieces.map((piece) => {
         if (piece.id === pieceId) {
@@ -231,10 +167,7 @@ export default function Inventaire({ pieces, setPieces, demenagementId }) {
 
   async function supprimerObjetAEmballer(pieceId, objetID) {
     try {
-      await fetch(`/api/objets/${objetID}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      });
+      await objetService.supprimer(objetID);
 
       const nouvellesPieces = pieces.map((piece) => {
         if (piece.id === pieceId) {

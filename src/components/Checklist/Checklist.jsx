@@ -1,5 +1,6 @@
 import { Calendar, Check, ClipboardList, ListPlus, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import * as checklistService from '../../services/checklistService';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import './Checklist.css';
 
@@ -21,19 +22,12 @@ export default function Checklist({ taches, setTaches, demenagementId }) {
 
   async function toggleComplete(tache) {
     try {
-      await fetch(`/api/checklist/${tache.id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-        body: JSON.stringify({
-          titre: tache.titre,
-          description: tache.description,
-          date_limite: tache.date_limite,
-          type: tache.type,
-          complete: !tache.complete,
-        }),
+      await checklistService.modifier(tache.id, {
+        titre: tache.titre,
+        description: tache.description,
+        date_limite: tache.date_limite,
+        type: tache.type,
+        complete: !tache.complete,
       });
 
       setTaches(taches.map((t) => (t.id === tache.id ? { ...t, complete: !t.complete } : t)));
@@ -46,32 +40,18 @@ export default function Checklist({ taches, setTaches, demenagementId }) {
     if (!nouvelleTache.titre.trim() || !nouvelleTache.dateLimite) return;
 
     try {
-      const reponse = await fetch('/api/checklist', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-        body: JSON.stringify({
-          demenagement_id: demenagementId,
-          titre: nouvelleTache.titre.trim(),
-          description: nouvelleTache.description.trim(),
-          date_limite: nouvelleTache.dateLimite,
-          type: nouvelleTache.type,
-        }),
+      const id = await checklistService.creer({
+        demenagement_id: demenagementId,
+        titre: nouvelleTache.titre.trim(),
+        description: nouvelleTache.description.trim(),
+        date_limite: nouvelleTache.dateLimite,
+        type: nouvelleTache.type,
       });
-
-      const data = await reponse.json();
-
-      if (!reponse.ok) {
-        console.error(data.erreur);
-        return;
-      }
 
       setTaches([
         ...taches,
         {
-          id: data.id,
+          id,
           titre: nouvelleTache.titre.trim(),
           description: nouvelleTache.description.trim(),
           date_limite: nouvelleTache.dateLimite,
@@ -90,10 +70,7 @@ export default function Checklist({ taches, setTaches, demenagementId }) {
 
   async function supprimerTache(id, titreSupprime) {
     try {
-      await fetch(`/api/checklist/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      });
+      await checklistService.supprimer(id);
 
       setTaches(taches.filter((t) => t.id !== id));
       setAnnonce(`Vous avez supprimé la tâche ${titreSupprime}`);

@@ -1,5 +1,6 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
+import { inscription } from '../../services/authService';
 import './Register.css';
 
 export default function Register({ onInscription, onAllerVersConnexion }) {
@@ -20,23 +21,10 @@ export default function Register({ onInscription, onAllerVersConnexion }) {
     }
 
     try {
-      const reponse = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, mot_de_passe: motDePasse, nom }),
-      });
-
-      const data = await reponse.json();
-
-      if (!reponse.ok) {
-        setErreur(data.erreur);
-        return;
-      }
-
-      localStorage.setItem('token', data.token);
+      await inscription(nom, email, motDePasse);
       onInscription();
     } catch (err) {
-      setErreur('Erreur de connexion au serveur');
+      setErreur(err.message);
     }
   }
 
