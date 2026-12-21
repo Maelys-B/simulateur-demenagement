@@ -20,10 +20,10 @@ export default function Register({ onInscription, onAllerVersConnexion }) {
     }
 
     try {
-      const reponse = await fetch('http://localhost:3000/api/auth/register', {
+      const reponse = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({email, mot_de_passe: motDePasse, nom}),
+        body: JSON.stringify({ email, mot_de_passe: motDePasse, nom }),
       });
 
       const data = await reponse.json();
@@ -44,8 +44,6 @@ export default function Register({ onInscription, onAllerVersConnexion }) {
     <form className="register-form" onSubmit={handleSubmit}>
       <h2>Inscription</h2>
 
-
-
       <div className="register-field">
         <label htmlFor="nom">Nom</label>
         <input
@@ -53,7 +51,7 @@ export default function Register({ onInscription, onAllerVersConnexion }) {
           type="text"
           className="input"
           value={nom}
-          onChange={(e)=> setNom(e.target.value)}
+          onChange={(e) => setNom(e.target.value)}
         />
       </div>
 
@@ -64,7 +62,7 @@ export default function Register({ onInscription, onAllerVersConnexion }) {
           type="email"
           className="input"
           value={email}
-          onChange={(e)=> setEmail(e.target.value)}
+          onChange={(e) => setEmail(e.target.value)}
           required
         />
       </div>
@@ -77,7 +75,7 @@ export default function Register({ onInscription, onAllerVersConnexion }) {
             type={afficherMotDePasse ? 'text' : 'password'}
             className="input"
             value={motDePasse}
-            onChange={(e)=> setMotDePasse(e.target.value)}
+            onChange={(e) => setMotDePasse(e.target.value)}
             required
           />
           <button
@@ -112,10 +110,12 @@ export default function Register({ onInscription, onAllerVersConnexion }) {
           </button>
         </div>
       </div>
-      
+
       {erreur && <p className="register-erreur">{erreur}</p>}
-      
-      <button type="submit" className="btn btn-primary">S'inscrire</button>
+
+      <button type="submit" className="btn btn-primary">
+        S'inscrire
+      </button>
 
       <button type="button" className="register-lien" onClick={onAllerVersConnexion}>
         Déjà un compte ? Se connecter
