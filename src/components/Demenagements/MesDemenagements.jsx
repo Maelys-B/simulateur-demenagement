@@ -1,8 +1,7 @@
 import { LogOut } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { TACHES_PREDEFINIES } from '../../utils/checklist';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import './MesDemenagements.css';
+import useMesDemenagements from './useMesDemenagements';
 
 function ordinal(n) {
   return n === 1 ? '1er' : `${n}ème`;
@@ -14,141 +13,19 @@ export default function MesDemenagements({
   dansPopup = false,
   onAnnoncer,
 }) {
-  const [demenagements, setDemenagements] = useState([]);
-  const [erreur, setErreur] = useState('');
-  const [nom, setNom] = useState('');
-  const [dateDemenagement, setDateDemenagement] = useState('');
-  const [confirmation, setConfirmation] = useState(null);
-  const [annonce, setAnnonce] = useState('');
-
-  useEffect(() => {
-    chargerDemenagements();
-  }, []);
-
-  async function chargerDemenagements() {
-    try {
-      const reponse = await fetch('/api/demenagements', {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      });
-
-      const data = await reponse.json();
-
-      if (!reponse.ok) {
-        setErreur(data.erreur);
-        return;
-      }
-
-      setDemenagements(data);
-    } catch (err) {
-      setErreur('Erreur de connexion au serveur');
-    }
-  }
-
-  async function semerChecklist(demenagementIdCree, dateDemenagementChoisie) {
-    const requetes = TACHES_PREDEFINIES.map((tache) => {
-      const dateLimite = new Date(dateDemenagementChoisie);
-      dateLimite.setDate(dateLimite.getDate() - tache.joursAvant);
-
-      return fetch('/api/checklist', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-        body: JSON.stringify({
-          demenagement_id: demenagementIdCree,
-          titre: tache.titre,
-          description: tache.description,
-          date_limite: dateLimite.toISOString().slice(0, 10),
-          type: tache.type,
-        }),
-      });
-    });
-
-    await Promise.all(requetes);
-  }
-
-  async function creerDemenagement(e) {
-    e.preventDefault();
-
-    try {
-      const reponse = await fetch('/api/demenagements', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-        body: JSON.stringify({ nom, date_demenagement: dateDemenagement }),
-      });
-
-      const data = await reponse.json();
-
-      if (!reponse.ok) {
-        setErreur(data.erreur);
-        return;
-      }
-
-      await semerChecklist(data.id, dateDemenagement);
-
-      onAnnoncer?.(`Vous avez créé le déménagement ${nom}`);
-      onSelectionner({
-        id: data.id,
-        nom,
-        date_demenagement: dateDemenagement,
-      });
-    } catch (err) {
-      setErreur('Erreur de connexion au serveur');
-    }
-  }
-
-  async function modifierDemenagement(id, nouveauNom, nouvelleDate, nouveauType) {
-    try {
-      const reponse = await fetch(`/api/demenagements/${id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-        body: JSON.stringify({
-          nom: nouveauNom,
-          date_demenagement: nouvelleDate,
-          type_profil: nouveauType,
-        }),
-      });
-
-      const data = await reponse.json();
-
-      if (!reponse.ok) {
-        setErreur(data.erreur);
-        return;
-      }
-
-      chargerDemenagements();
-    } catch (err) {
-      setErreur('Erreur de connexion au serveur');
-    }
-  }
-
-  async function supprimerDemenagement(id, nomSupprime) {
-    try {
-      const reponse = await fetch(`/api/demenagements/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      });
-
-      const data = await reponse.json();
-
-      if (!reponse.ok) {
-        setErreur(data.erreur);
-        return;
-      }
-
-      chargerDemenagements();
-      setAnnonce(`Vous avez supprimé le déménagement ${nomSupprime}`);
-    } catch (err) {
-      setErreur('Erreur de connexion au serveur');
-    }
-  }
+  const {
+    demenagements,
+    erreur,
+    nom,
+    setNom,
+    dateDemenagement,
+    setDateDemenagement,
+    confirmation,
+    setConfirmation,
+    annonce,
+    creerDemenagement,
+    supprimerDemenagement,
+  } = useMesDemenagements({ onSelectionner, onAnnoncer });
 
   return (
     <div className={dansPopup ? 'mes-demenagements mes-demenagements--popup' : 'mes-demenagements'}>

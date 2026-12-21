@@ -1,5 +1,6 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
+import { connexion } from '../../services/authService';
 import './Login.css';
 
 export default function Login({ onConnexion, onAllerVersInscription }) {
@@ -13,23 +14,10 @@ export default function Login({ onConnexion, onAllerVersInscription }) {
     setErreur('');
 
     try {
-      const reponse = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, mot_de_passe: motDePasse }),
-      });
-
-      const data = await reponse.json();
-
-      if (!reponse.ok) {
-        setErreur(data.erreur);
-        return;
-      }
-
-      localStorage.setItem('token', data.token);
+      await connexion(email, motDePasse);
       onConnexion();
     } catch (err) {
-      setErreur('Erreur de connexion au serveur');
+      setErreur(err.message);
     }
   }
 
