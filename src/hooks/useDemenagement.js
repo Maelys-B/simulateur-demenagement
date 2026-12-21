@@ -29,7 +29,10 @@ export default function useDemenagement() {
     dateDemenagement: new Date().toISOString().split('T')[0],
   });
 
+  const dateSauvegardee = useRef(null);
+
   function appliquerDemenagement(d) {
+    dateSauvegardee.current = d.date_demenagement.slice(0, 10);
     setTitre(d.nom);
     setProfil({
       type: d.type_profil || 'solo',
@@ -58,6 +61,13 @@ export default function useDemenagement() {
     } catch (err) {
       console.error(err);
     }
+  }
+
+  function changerDate(date) {
+    setProfil((profilActuel) => ({ ...profilActuel, dateDemenagement: date }));
+    setTaches((tachesActuelles) =>
+      checklistService.recalculerTachesPredefinies(tachesActuelles, date),
+    );
   }
 
   function quitter() {
@@ -106,6 +116,12 @@ export default function useDemenagement() {
       demenagementService
         .sauvegarder(demenagementId, { titre, profil, formule, melangerCartons })
         .catch(console.error);
+
+      const date = profil.dateDemenagement;
+      if (date !== dateSauvegardee.current && checklistService.calculerDateLimite(date, 0)) {
+        dateSauvegardee.current = date;
+        checklistService.sauvegarderTachesPredefinies(taches).catch(console.error);
+      }
     }, 1000);
 
     return () => clearTimeout(timeoutSauvegarde.current);
@@ -139,6 +155,7 @@ export default function useDemenagement() {
     setTitre,
     profil,
     setProfil,
+    changerDate,
     pieces,
     setPieces,
     taches,
