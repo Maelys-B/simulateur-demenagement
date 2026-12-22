@@ -4,6 +4,8 @@ export const VOLUMES_CARTONS = {
   grand: 0.077,
 };
 
+export const CAPACITE_CAMION_MAX = 40;
+
 export const PRIX_CARTONS = {
   petit: 1.0,
   standard: 1.5,
@@ -47,18 +49,42 @@ export function determinerPersonne(volume) {
   return '4 personnes +';
 }
 
+export function determinerVitesse(distance) {
+  if (distance <= 50) return 50;
+  if (distance <= 200) return 80;
+  return 90;
+}
+
+export function calculerVoyages(volume) {
+  return Math.max(1, Math.ceil(volume / CAPACITE_CAMION_MAX));
+}
+
+export function calculerTrajet(distance, voyages = 1) {
+  const km = Math.max(0, Number(distance) || 0);
+  const nbTrajets = 2 * voyages - 1;
+  const conduite = (km * nbTrajets) / determinerVitesse(km);
+  const pauses = Math.floor(conduite / 2) * 0.25;
+  return conduite + pauses;
+}
+
+export function formaterDuree(heures) {
+  const minutes = Math.round(heures * 60);
+  return `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, '0')}`;
+}
+
 export function calculerTemps(volume, volumeAEmballer, distance, nbPersonnes = 1) {
   const nb = Math.max(1, Number(nbPersonnes) || 1);
   const emballage = volumeAEmballer / (5 * nb);
   const chargement = volume / (7 * nb);
-  const trajet = (distance / 60) * 2;
+  const voyages = calculerVoyages(volume);
+  const trajet = calculerTrajet(distance, voyages);
   const total = emballage + chargement + trajet;
-  const fmt = (h) => `${Math.floor(h)}h${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
   return {
-    emballage: fmt(emballage),
-    chargement: fmt(chargement),
-    trajet: fmt(trajet),
-    total: fmt(total),
+    voyages,
+    emballage: formaterDuree(emballage),
+    chargement: formaterDuree(chargement),
+    trajet: formaterDuree(trajet),
+    total: formaterDuree(total),
   };
 }
 
