@@ -51,7 +51,8 @@ export default function Calculs({
             <span className="calc-value">{tempsEstime.total}</span>
             <span className="calc-detail">
               ({tempsEstime.emballage} emballage + {tempsEstime.chargement} chargement +{' '}
-              {tempsEstime.trajet} trajet)
+              {tempsEstime.trajet} trajet
+              {tempsEstime.voyages > 1 && ` en ${tempsEstime.voyages} voyages`})
             </span>
           </div>
         </div>

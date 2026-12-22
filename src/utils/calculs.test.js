@@ -5,9 +5,13 @@ import {
   calculerCartons,
   calculerCartonsGlobal,
   calculerTemps,
+  calculerTrajet,
   calculerVolume,
+  calculerVoyages,
   determinerCamion,
   determinerPersonne,
+  determinerVitesse,
+  formaterDuree,
 } from './calculs';
 
 describe('calculerVolume', () => {
@@ -36,9 +40,69 @@ describe('determinerPersonne', () => {
 });
 
 describe('calculerTemps', () => {
-  it('retourne 4h06 avec les valeurs entrées', () => {
+  it('retourne 3h26 avec les valeurs entrées', () => {
     const temps = calculerTemps(10, 5, 50, 1);
-    expect(temps.total).toBe('4h06');
+    expect(temps.total).toBe('3h26');
+  });
+
+  it('compte 3 voyages pour 100 m³', () => {
+    expect(calculerTemps(100, 0, 50, 1).voyages).toBe(3);
+  });
+});
+
+describe('determinerVitesse', () => {
+  it('roule à 50 km/h en ville (≤ 50 km)', () => {
+    expect(determinerVitesse(50)).toBe(50);
+  });
+
+  it('roule à 80 km/h sur route (51 à 200 km)', () => {
+    expect(determinerVitesse(150)).toBe(80);
+  });
+
+  it('roule à 90 km/h sur autoroute (> 200 km)', () => {
+    expect(determinerVitesse(500)).toBe(90);
+  });
+});
+
+describe('calculerTrajet', () => {
+  it('compte un aller simple pour un seul voyage', () => {
+    expect(formaterDuree(calculerTrajet(20))).toBe('0h24');
+  });
+
+  it('ajoute 15 min de pause toutes les 2 h de conduite', () => {
+    expect(formaterDuree(calculerTrajet(500))).toBe('6h03');
+  });
+
+  it('ajoute un retour et un aller par voyage supplémentaire', () => {
+    expect(formaterDuree(calculerTrajet(100, 2))).toBe('4h00');
+  });
+
+  it('retourne 0 pour une distance négative', () => {
+    expect(calculerTrajet(-100)).toBe(0);
+  });
+
+  it('retourne 0 pour une distance vide', () => {
+    expect(calculerTrajet('')).toBe(0);
+  });
+});
+
+describe('calculerVoyages', () => {
+  it('fait un seul voyage jusqu à 40 m³', () => {
+    expect(calculerVoyages(40)).toBe(1);
+  });
+
+  it('fait 2 voyages au-delà de 40 m³', () => {
+    expect(calculerVoyages(41)).toBe(2);
+  });
+
+  it('fait au moins un voyage pour un inventaire vide', () => {
+    expect(calculerVoyages(0)).toBe(1);
+  });
+});
+
+describe('formaterDuree', () => {
+  it('arrondit 1h59,9 à 2h00 et non 1h60', () => {
+    expect(formaterDuree(1.999)).toBe('2h00');
   });
 });
 
