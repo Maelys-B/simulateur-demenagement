@@ -40,6 +40,7 @@ function App() {
     setTitre,
     profil,
     setProfil,
+    changerDate,
     pieces,
     setPieces,
     taches,
@@ -137,7 +138,7 @@ function App() {
             titre={titre}
             setTitre={setTitre}
             dateDemenagement={profil.dateDemenagement}
-            setDateDemenagement={(date) => setProfil({ ...profil, dateDemenagement: date })}
+            setDateDemenagement={changerDate}
             onOuvrirProfil={() => setPopupProfilOuvert(true)}
             onExporterPDF={exporterPDF}
             onReinitialiser={() =>
