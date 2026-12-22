@@ -1,4 +1,5 @@
 import { LogOut } from 'lucide-react';
+import { LONGUEUR_MAX_TITRE } from '../../utils/limites';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import './MesDemenagements.css';
 import useMesDemenagements from './useMesDemenagements';
@@ -89,6 +90,7 @@ export default function MesDemenagements({
             placeholder="Nom du déménagement"
             value={nom}
             onChange={(e) => setNom(e.target.value)}
+            maxLength={LONGUEUR_MAX_TITRE}
             required
             aria-label="Entrer le nom du déménagement que vous souhaitez créer"
           />

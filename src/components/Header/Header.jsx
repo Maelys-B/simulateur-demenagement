@@ -1,4 +1,11 @@
 import { Calendar, Download, Trash2, Truck, User } from 'lucide-react';
+import { LONGUEUR_MAX_TITRE } from '../../utils/limites';
+
+function placerCurseurALaFin(element) {
+  const selection = window.getSelection();
+  selection.selectAllChildren(element);
+  selection.collapseToEnd();
+}
 
 export default function Header({
   titre,
@@ -17,12 +24,33 @@ export default function Header({
             <Truck size={30} />
             <span
               className="header-title-input"
-              contentEditable
+              contentEditable="plaintext-only"
               suppressContentEditableWarning
               role="textbox"
-              aria-label="Titre du déménagement, modifiable"
+              aria-label={`Titre du déménagement, modifiable, ${LONGUEUR_MAX_TITRE} caractères maximum`}
               tabIndex={0}
-              onBlur={(e) => setTitre(e.currentTarget.textContent)}
+              onInput={(e) => {
+                const element = e.currentTarget;
+                if (element.textContent.length > LONGUEUR_MAX_TITRE) {
+                  element.textContent = element.textContent.slice(0, LONGUEUR_MAX_TITRE);
+                  placerCurseurALaFin(element);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  e.currentTarget.blur();
+                }
+              }}
+              onBlur={(e) => {
+                const element = e.currentTarget;
+                const nouveauTitre = element.textContent.trim();
+                if (nouveauTitre) {
+                  setTitre(nouveauTitre);
+                } else {
+                  element.textContent = titre;
+                }
+              }}
             >
               {titre}
             </span>
