@@ -68,8 +68,8 @@ export default function PieceCard({
           <input
             type="text"
             className="input inv-recherche-input"
-            placeholder="Rechercher un objet..."
-            aria-label="Rechercher un objet à ajouter"
+            placeholder="Rechercher un meuble..."
+            aria-label="Rechercher un meuble à ajouter"
             autoComplete="off"
             value={objetSelectionne ? objetSelectionne.nom : recherche}
             onChange={(e) => {
