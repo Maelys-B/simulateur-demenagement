@@ -2,9 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import * as checklistService from '../services/checklistService';
 import * as demenagementService from '../services/demenagementService';
 import * as pieceService from '../services/pieceService';
-import { TACHES_PREDEFINIES } from '../utils/checklist';
-
-const TITRES_TACHES_PREDEFINIES = new Set(TACHES_PREDEFINIES.map((t) => t.titre));
 
 const PROFIL_PAR_DEFAUT = {
   type: 'solo',
@@ -112,6 +109,8 @@ export default function useDemenagement() {
     }
 
     clearTimeout(timeoutSauvegarde.current);
+    if (!titre.trim() || !profil.dateDemenagement) return;
+
     timeoutSauvegarde.current = setTimeout(() => {
       demenagementService
         .sauvegarder(demenagementId, { titre, profil, formule, melangerCartons })
@@ -128,13 +127,12 @@ export default function useDemenagement() {
   }, [titre, profil, formule, melangerCartons]);
 
   async function reinitialiser() {
-    const tachesPerso = taches.filter((tache) => !TITRES_TACHES_PREDEFINIES.has(tache.titre));
-
     try {
       await Promise.all([
         ...pieces.map((piece) => pieceService.supprimer(piece.id)),
-        ...tachesPerso.map((tache) => checklistService.supprimer(tache.id)),
+        ...taches.map((tache) => checklistService.supprimer(tache.id)),
       ]);
+      await checklistService.creerTachesPredefinies(demenagementId, profil.dateDemenagement);
     } catch (err) {
       console.error(err);
     }
@@ -142,11 +140,11 @@ export default function useDemenagement() {
     setPieces([]);
     setFormule('economique');
     setMelangerCartons(false);
-    setTaches(taches.filter((tache) => TITRES_TACHES_PREDEFINIES.has(tache.titre)));
     setProfil((profilActuel) => ({
       ...PROFIL_PAR_DEFAUT,
       dateDemenagement: profilActuel.dateDemenagement,
     }));
+    await chargerChecklist(demenagementId);
   }
 
   return {
