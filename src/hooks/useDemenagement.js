@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as checklistService from '../services/checklistService';
 import * as demenagementService from '../services/demenagementService';
 import * as pieceService from '../services/pieceService';
+import { LONGUEUR_MAX_TITRE } from '../utils/limites';
 
 const PROFIL_PAR_DEFAUT = {
   type: 'solo',
@@ -30,7 +31,7 @@ export default function useDemenagement() {
 
   function appliquerDemenagement(d) {
     dateSauvegardee.current = d.date_demenagement.slice(0, 10);
-    setTitre(d.nom);
+    setTitre(d.nom.slice(0, LONGUEUR_MAX_TITRE));
     setProfil({
       type: d.type_profil || 'solo',
       distance: d.distance_km ?? '',

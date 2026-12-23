@@ -3,12 +3,18 @@ const HttpError = require('../utils/HttpError');
 const { versEntier, versDate, versBooleen, versTexte, versId } = require('../utils/conversions');
 
 const INTROUVABLE = 'Erreur de chargement';
+const LONGUEUR_MAX_NOM = 50;
 
 function preparerDonnees(corps) {
-  const { nom, date_demenagement } = corps;
+  const { date_demenagement } = corps;
+  const nom = String(corps.nom ?? '').trim();
 
   if (!nom || !date_demenagement) {
     throw new HttpError(400, 'nom et date_demenagement sont requis');
+  }
+
+  if (nom.length > LONGUEUR_MAX_NOM) {
+    throw new HttpError(400, `nom ne doit pas dépasser ${LONGUEUR_MAX_NOM} caractères`);
   }
 
   const date = versDate(date_demenagement);
@@ -17,7 +23,7 @@ function preparerDonnees(corps) {
   }
 
   return {
-    nom: String(nom),
+    nom,
     date_demenagement: date,
     type_profil: versTexte(corps.type_profil),
     distance_km: versEntier(corps.distance_km),
