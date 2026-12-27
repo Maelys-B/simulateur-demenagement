@@ -68,3 +68,24 @@ CREATE TABLE checklist_items (
   complete BOOLEAN DEFAULT FALSE,
   FOREIGN KEY (demenagement_id) REFERENCES demenagements(id) ON DELETE CASCADE
 );
+
+CREATE TABLE historique_dates (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  demenagement_id INT NOT NULL,
+  ancienne_date DATE,
+  nouvelle_date DATE,
+  date_modification DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (demenagement_id) REFERENCES demenagements(id) ON DELETE CASCADE
+);
+
+DELIMITER //
+CREATE TRIGGER apres_modif_date
+AFTER UPDATE ON demenagements
+FOR EACH ROW
+BEGIN
+  IF NOT (OLD.date_demenagement <=> NEW.date_demenagement) THEN
+    INSERT INTO historique_dates (demenagement_id, ancienne_date, nouvelle_date)
+    VALUES (NEW.id, OLD.date_demenagement, NEW.date_demenagement);
+  END IF;
+END //
+DELIMITER ;
