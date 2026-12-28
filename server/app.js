@@ -9,6 +9,7 @@ const pieceRoutes = require('./routes/piece');
 const objetInventaireRoutes = require('./routes/objetInventaire');
 const checklistRoutes = require('./routes/checklistItem');
 const objetPersonnelRoutes = require('./routes/objetPersonnel');
+const trajetRoutes = require('./routes/trajet');
 const gestionErreurs = require('./middleware/gestionErreurs');
 
 const app = express();
@@ -24,6 +25,7 @@ app.use('/api/pieces', pieceRoutes);
 app.use('/api/objets', objetInventaireRoutes);
 app.use('/api/checklist', checklistRoutes);
 app.use('/api/objets-personnels', objetPersonnelRoutes);
+app.use('/api/trajets', trajetRoutes);
 
 app.use(gestionErreurs);
 

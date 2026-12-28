@@ -26,6 +26,7 @@ model Demenagement {
   date_demenagement DateTime?       @db.Date
   type_profil       String?         @db.VarChar(50)
   distance_km       Int?
+  duree_min         Int?
   etage             Int?
   ascenseur         Boolean?        @default(false)
   parking           Boolean?        @default(false)

@@ -28,6 +28,7 @@ function preparerDonnees(corps) {
     date_demenagement: date,
     type_profil: versTexte(corps.type_profil),
     distance_km: versEntier(corps.distance_km),
+    duree_min: versEntier(corps.duree_min),
     etage: versEntier(corps.etage),
     ascenseur: versBooleen(corps.ascenseur),
     parking: versBooleen(corps.parking),
