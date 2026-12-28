@@ -79,6 +79,7 @@ function App() {
     volumeAEmballer,
     profil.distance,
     profil.nbPersonnes,
+    profil.dureeMin,
   );
 
   function deconnexion() {
@@ -178,7 +179,7 @@ function App() {
                 <Checklist taches={taches} setTaches={setTaches} demenagementId={demenagementId} />
               )}
             </main>
-            <ProfilPanel profil={profil} setProfil={setProfil} />
+            <ProfilPanel key={demenagementId} profil={profil} setProfil={setProfil} />
           </div>
 
           {confirmation && (

@@ -1,10 +1,23 @@
 import { Building, Car, MapPin, User, Users } from 'lucide-react';
+import CalculTrajet from '../CalculTrajet/CalculTrajet';
 import './ProfilPanel.css';
 
 export default function ProfilPanel({ profil, setProfil }) {
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
     setProfil({ ...profil, [name]: type === 'checkbox' ? checked : value });
+  }
+
+  function handleDistance(e) {
+    setProfil({ ...profil, distance: e.target.value, dureeMin: null });
+  }
+
+  function appliquerTrajet(trajet) {
+    setProfil((profilActuel) => ({
+      ...profilActuel,
+      distance: trajet.distance_km,
+      dureeMin: trajet.duree_min,
+    }));
   }
 
   return (
@@ -41,6 +54,8 @@ export default function ProfilPanel({ profil, setProfil }) {
         </div>
       )}
 
+      <CalculTrajet onTrajetCalcule={appliquerTrajet} />
+
       <div className="profil-field">
         <label htmlFor="distance" className="icon">
           {' '}
@@ -53,7 +68,7 @@ export default function ProfilPanel({ profil, setProfil }) {
           type="number"
           min="0"
           value={profil.distance}
-          onChange={handleChange}
+          onChange={handleDistance}
           placeholder="ex : 50"
         />
       </div>

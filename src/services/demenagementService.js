@@ -31,6 +31,7 @@ export function sauvegarder(id, { titre, profil, formule, melangerCartons }) {
     date_demenagement: profil.dateDemenagement,
     type_profil: profil.type,
     distance_km: profil.distance,
+    duree_min: profil.dureeMin,
     etage: profil.etage,
     ascenseur: profil.ascenseur,
     parking: profil.parking,

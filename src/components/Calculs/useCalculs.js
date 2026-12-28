@@ -21,6 +21,7 @@ export default function useCalculs({ pieces, profil, formule, melangerCartons })
     volumeAEmballer,
     profil.distance,
     profil.nbPersonnes,
+    profil.dureeMin,
   );
   const cartonsParPiece = calculerCartons(pieces);
   const cartonsGlobal = calculerCartonsGlobal(pieces);

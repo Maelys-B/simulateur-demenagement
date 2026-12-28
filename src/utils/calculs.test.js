@@ -84,6 +84,18 @@ describe('calculerTrajet', () => {
   it('retourne 0 pour une distance vide', () => {
     expect(calculerTrajet('')).toBe(0);
   });
+
+  it("utilise la durée de l'IGN avec 20 % de marge et les pauses", () => {
+    expect(formaterDuree(calculerTrajet(555, 1, 318))).toBe('7h07');
+  });
+
+  it("compte les allers-retours avec la durée de l'IGN", () => {
+    expect(formaterDuree(calculerTrajet(20, 2, 30))).toBe('1h48');
+  });
+
+  it("revient à l'estimation par vitesse sans durée de l'IGN", () => {
+    expect(calculerTrajet(20, 1, null)).toBe(calculerTrajet(20));
+  });
 });
 
 describe('calculerVoyages', () => {

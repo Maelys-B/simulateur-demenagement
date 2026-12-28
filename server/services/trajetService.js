@@ -16,13 +16,13 @@ async function trouverAdresse(texte, nomChamp) {
   if (adresse.length < LONGUEUR_MIN || adresse.length > LONGUEUR_MAX) {
     throw new HttpError(
       400,
-      `${nomChamp} doit contenir entre ${LONGUEUR_MIN} et ${LONGUEUR_MAX} caractères`,
+      `L'adresse ${nomChamp} doit contenir entre ${LONGUEUR_MIN} et ${LONGUEUR_MAX} caractères`,
     );
   }
 
   const [resultat] = await ignClient.chercherAdresses(adresse, 1);
   if (!resultat || resultat.score < SCORE_MIN) {
-    throw new HttpError(404, `Adresse introuvable : ${nomChamp}`);
+    throw new HttpError(404, `Adresse ${nomChamp} introuvable`);
   }
 
   return resultat;
@@ -38,8 +38,8 @@ async function suggererAdresses(corps) {
 
 async function calculer(corps) {
   const [depart, arrivee] = await Promise.all([
-    trouverAdresse(corps?.depart, 'depart'),
-    trouverAdresse(corps?.arrivee, 'arrivee'),
+    trouverAdresse(corps?.depart, 'de départ'),
+    trouverAdresse(corps?.arrivee, "d'arrivée"),
   ]);
 
   const itineraire = await ignClient.calculerItineraire(depart.coordonnees, arrivee.coordonnees);

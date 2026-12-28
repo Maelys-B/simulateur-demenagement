@@ -59,10 +59,13 @@ export function calculerVoyages(volume) {
   return Math.max(1, Math.ceil(volume / CAPACITE_CAMION_MAX));
 }
 
-export function calculerTrajet(distance, voyages = 1) {
+const MARGE_CAMION = 1.2;
+
+export function calculerTrajet(distance, voyages = 1, dureeMin = null) {
   const km = Math.max(0, Number(distance) || 0);
   const nbTrajets = 2 * voyages - 1;
-  const conduite = (km * nbTrajets) / determinerVitesse(km);
+  const allerSimple = dureeMin ? (dureeMin / 60) * MARGE_CAMION : km / determinerVitesse(km);
+  const conduite = allerSimple * nbTrajets;
   const pauses = Math.floor(conduite / 2) * 0.25;
   return conduite + pauses;
 }
@@ -72,12 +75,12 @@ export function formaterDuree(heures) {
   return `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, '0')}`;
 }
 
-export function calculerTemps(volume, volumeAEmballer, distance, nbPersonnes = 1) {
+export function calculerTemps(volume, volumeAEmballer, distance, nbPersonnes = 1, dureeMin = null) {
   const nb = Math.max(1, Number(nbPersonnes) || 1);
   const emballage = volumeAEmballer / (5 * nb);
   const chargement = volume / (7 * nb);
   const voyages = calculerVoyages(volume);
-  const trajet = calculerTrajet(distance, voyages);
+  const trajet = calculerTrajet(distance, voyages, dureeMin);
   const total = emballage + chargement + trajet;
   return {
     voyages,

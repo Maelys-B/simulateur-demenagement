@@ -1,0 +1,26 @@
+.trajet {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  border: none;
+}
+
+.trajet-resultat,
+.trajet-erreur {
+  font-size: var(--font-size-base);
+}
+
+.trajet-resultat {
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.trajet-erreur {
+  color: var(--color-danger);
+}
+
+.trajet-info {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
