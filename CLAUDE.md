@@ -19,31 +19,43 @@ Webapp de simulation de déménagement (React / Node.js / MySQL) avec :
 
 ## 🧱 Stack technique
 
-| Côté        | Techno                                          |
-| ----------- | ----------------------------------------------- |
-| Front       | React.js (Vite)                                 |
-| Back        | Node.js                                         |
-| BDD         | MySQL / MariaDB                                 |
-| Auth        | JWT ou OAuth2.0                                 |
-| Lint        | ESLint (norme Airbnb) — en cours d'installation |
-| Formatage   | Prettier — en cours d'installation              |
-| Tests       | Vitest (tests unitaires)                        |
-| Versionning | Git + GitHub                                    |
+| Côté            | Techno                                                         |
+| --------------- | -------------------------------------------------------------- |
+| Front           | React.js (Vite)                                                |
+| Back            | Node.js + Express 5                                            |
+| BDD             | MySQL / MariaDB, avec l'ORM Prisma 7 (Prisma Migrate)          |
+| Auth            | JWT + bcrypt                                                   |
+| Lint            | ESLint (règles recommandées JS, React, hooks et accessibilité) |
+| Formatage       | Prettier                                                       |
+| Tests           | Vitest (tests unitaires)                                       |
+| Service externe | Géoplateforme de l'IGN (adresses et itinéraires)               |
+| Versionning     | Git + GitHub                                                   |
 
 ---
 
 ## ✅ Avancement général
 
-| Module                   | Statut                                               |
-| ------------------------ | ---------------------------------------------------- |
-| Frontend                 | ✅ Terminé (accessibilité incluse)                   |
-| Backend                  | 🟡 En cours (Étapes 1 à 3 faites)                    |
-| Middleware               | ✅ `verifierToken` créé et testé                     |
-| Base de données (schéma) | ✅ Créée (`schema.sql`, pool `db.js`)                |
-| Documentation Swagger    | ⬜ Pas commencé                                      |
-| ESLint + Prettier        | ✅ Installé et configuré (mergé dans `main`)         |
-| Tests unitaires (Vitest) | ✅ Installé et configuré, `utils/calculs.js` couvert |
-| Authentification         | ✅ JWT (register/login/middleware) fait et testé     |
+| Module                   | Statut                                                     |
+| ------------------------ | ---------------------------------------------------------- |
+| Frontend                 | ✅ Terminé (accessibilité et responsive inclus)            |
+| Backend                  | ✅ Terminé (étapes 1 à 8, architecture en couches)         |
+| Middleware               | ✅ `verifierToken` et `gestionErreurs`                     |
+| Base de données (schéma) | ✅ Gérée par Prisma Migrate (`server/prisma/`)             |
+| Documentation Swagger    | ✅ `/api-docs`                                             |
+| ESLint + Prettier        | ✅ Installés (la norme Airbnb ne l'est pas, voir plus bas) |
+| Tests unitaires (Vitest) | ✅ 48 tests (28 front, 20 back)                            |
+| Authentification         | ✅ JWT (register/login/middleware)                         |
+| Historique des dates     | ✅ Trigger MySQL + affichage (#36, #41)                    |
+| Distance et durée        | ✅ API de l'IGN (#40)                                      |
+| Hébergement              | ⏸️ Hors du périmètre pour l'instant (#39)                  |
+
+### Défauts connus (constatés le 28/12/2026, à corriger)
+
+- [ ] **Inscription** : `/register` ne renvoie pas de token, mais `src/services/authService.js` enregistre `data.token` → « Veuillez vous reconnecter » après l'inscription
+- [ ] **Export PDF** : plante après un rechargement si l'inventaire contient des objets (`o.volume` arrive en texte depuis Prisma, `toFixed` n'existe pas)
+- [ ] **Budget solo** : `App.jsx` compte 1,50 € par carton, `useCalculs.js` le prix par taille → montants différents entre Calculs et Comparaison / PDF
+- [ ] **Swagger** : `swagger.js` indique le port 3000 alors que l'API est sur 5000
+- [ ] **ESLint** : 4 erreurs (`Login.jsx`, `Register.jsx`, `ConfirmModal.jsx`, `useInventaire.js`) et configuration Node absente pour `server/`
 
 ---
 
@@ -55,18 +67,20 @@ Webapp de simulation de déménagement (React / Node.js / MySQL) avec :
 | ---------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Environnement de dev + gestion de tests + framework + 2 langages | ✅ OK                      | VS Code + React = environnement/framework. **JavaScript + SQL** = les 2 langages. **Vitest** = outil de gestion de tests |
 | Bibliothèque de composants logiciels                             | ✅ OK                      | `lucide-react` (icônes), `recharts` (graphiques)                                                                         |
-| SGBD + langage associé                                           | ✅ OK                      | MySQL/MariaDB + SQL — schéma créé, pool de connexion `db.js`                                                             |
-| Gestion de versions + suivi de problèmes                         | 🟡 Partiel                 | Git/GitHub ✅ — GitHub Issues à activer pour le suivi de problèmes                                                       |
-| Solution pour tester comportements anormaux                      | ✅ OK                      | **Vitest** — ex : volume négatif, inventaire vide, distance négative testés dans `calculs.test.js`                       |
+| SGBD + langage associé                                           | ✅ OK                      | MySQL/MariaDB + SQL — migrations Prisma, dont un trigger écrit à la main                                                 |
+| Gestion de versions + suivi de problèmes                         | ✅ OK                      | Git/GitHub + GitHub Issues, reliées aux Pull Requests (`Closes #40`)                                                     |
+| Solution pour tester comportements anormaux                      | ✅ OK                      | **Vitest** — ex : inventaire vide, distance négative, token invalide, IGN en panne                                       |
 | 3 choix parmi 4 (client lourd / web / mobile / serveur)          | ✅ **Confirmé et complet** | 1. Web (React) — 2. Serveur (Node.js) — 3. Mobile (fait sur l'**autre projet**)                                          |
 | Authentification                                                 | ✅ OK                      | JWT — register/login (bcrypt) + middleware `verifierToken`                                                               |
-| Normes de code (ESLint Airbnb + Prettier)                        | ✅ OK                      | Voir section dédiée ci-dessous — mergé dans `main`                                                                       |
+| Normes de code (ESLint Airbnb + Prettier)                        | 🟡 Partiel                 | ESLint et Prettier sont en place, mais `eslint-config-airbnb` n'est pas installé                                         |
 
-**Plus aucun point bloquant en attente côté répartition des projets.** ✅
+**Plus aucun point bloquant en attente côté répartition des projets.** ✅ Reste à décider : installer la norme Airbnb ou justifier les règles recommandées.
 
 ---
 
 ## 🧹 ESLint + Prettier — mise en place
+
+> ⚠️ Vérifié le 28/12/2026 : `eslint-config-airbnb` et `eslint-plugin-import` ne sont pas dans `package.json`. `eslint.config.js` utilise les règles recommandées de JS, React, React Hooks et jsx-a11y.
 
 ### C'est quoi, et pourquoi les deux ?
 
@@ -86,15 +100,16 @@ Avec la config ESLint par défaut de Vite (sans Airbnb), un test sur du code vol
 - `App.jsx` : `setProgression` assigné mais jamais utilisé
 - `Navigation.jsx` : `import React` inutile (plus nécessaire avec les versions récentes de React)
 
-→ Ces 2 erreurs réelles seront corrigées une fois Airbnb installé, en même temps que toutes les nouvelles erreurs de style qu'Airbnb va probablement détecter.
+→ Ces 2 erreurs ont été corrigées depuis.
 
 ### Workflow d'installation (branche `config/eslint-prettier`)
 
 - [x] Test ESLint réalisé (config par défaut, avant Airbnb)
 - [x] Fichier de test supprimé
 - [x] Branche `config/eslint-prettier` créée
-- [x] Paquets installés : `eslint-config-airbnb`, `eslint-plugin-import`, `eslint-plugin-jsx-a11y`, `eslint-plugin-react`, `eslint-plugin-react-hooks`, `prettier`, `eslint-config-prettier`, `eslint-plugin-prettier`
-- [x] `eslint.config.js` adapté pour intégrer Airbnb
+- [x] Paquets installés : `eslint-plugin-jsx-a11y`, `eslint-plugin-react`, `eslint-plugin-react-hooks`, `prettier`, `eslint-config-prettier`, `eslint-plugin-prettier`
+- [x] `eslint.config.js` adapté (règles recommandées)
+- [ ] Norme Airbnb
 - [x] `.prettierrc` créé
 - [x] Toutes les erreurs corrigées (imports inutiles, `setProgression` non utilisé, style reformaté)
 - [x] VS Code configuré pour formater avec Prettier à la sauvegarde
@@ -112,34 +127,32 @@ Avec la config ESLint par défaut de Vite (sans Airbnb), un test sur du code vol
 simulateur-demenagement/
 ├── src/
 │   ├── components/
-│   │   ├── Navigation/
-│   │   │   ├── Navigation.jsx        ✅ terminé
-│   │   │   └── Navigation.css        ✅ terminé
-│   │   ├── ProfilPanel/
-│   │   │   ├── ProfilPanel.jsx       ✅ terminé
-│   │   │   └── ProfilPanel.css       ✅ terminé
-│   │   ├── Inventaire/
-│   │   │   ├── Inventaire.jsx        ✅ terminé
-│   │   │   ├── Inventaire.css        ✅ terminé
-│   │   │   ├── PieceCard.jsx         ✅ sous-composant avec states locaux
-│   │   │   └── listes.js             ✅ OBJETS_PREDEFINIS + OBJETS_A_EMBALLER
-│   │   ├── Calculs/
-│   │   │   ├── Calculs.jsx           ✅ terminé
-│   │   │   └── Calculs.css           ✅ terminé
+│   │   ├── Auth/                 → Login, Register
+│   │   ├── CalculTrajet/         → adresses, suggestions, appel à l'IGN
+│   │   ├── Calculs/              → volume, camion, cartons, temps, budget
+│   │   ├── Checklist/
 │   │   ├── Comparaison/
-│   │   │   ├── Comparaison.jsx       ✅ terminé
-│   │   │   └── Comparaison.css       ✅ terminé
-│   │   └── Checklist/
-│   │       ├── Checklist.jsx         ✅ terminé
-│   │       └── Checklist.css         ✅ terminé
-│   ├── App.jsx                        ✅ state pieces + profil remontés ici
-│   ├── App.css                        🗑️ supprimé (était le CSS de démo Vite)
-│   ├── index.css                      ✅ styles globaux + classes partagées
-│   ├── utils/
-│   │   └── calculs.js                ✅ fonctions de calcul partagées
+│   │   ├── ConfirmModal/         → confirmation réutilisable
+│   │   ├── Demenagements/        → liste et création des déménagements
+│   │   ├── Header/
+│   │   ├── HistoriqueDates/
+│   │   ├── Inventaire/           → PieceCard + listes.js (catalogue)
+│   │   ├── Navigation/
+│   │   ├── Profil/               → popup (compte, thème)
+│   │   └── ProfilPanel/          → type, distance, étage...
+│   ├── hooks/                    → useDemenagement, useTheme
+│   ├── services/                 → appels à l'API (api.js = fetch + token)
+│   ├── utils/                    → calculs, checklist, exportPDF, limites
+│   ├── App.jsx
+│   ├── index.css / theme.css
 │   └── main.jsx
-├── CLAUDE.md                          ← ce fichier
+├── server/                       → voir « Architecture en couches »
+├── captures/                     → images du README
+├── README.md
+└── CLAUDE.md                     ← ce fichier
 ```
+
+Chaque composant a son dossier avec son `.css` et, si besoin, son hook (`useInventaire.js`...). `BACKLOG.md` et le dossier `doc/` (révision) sont personnels et ignorés par Git.
 
 ---
 
@@ -209,7 +222,7 @@ git branch -d nom-de-la-branche
 
 ### Branches en cours
 
-- `refactor/architecture-prisma` → en cours (architecture en couches + ORM Prisma)
+- `docs/readme-claude` → README et mise à jour de ce fichier (#37, #42)
 
 ---
 
@@ -304,9 +317,9 @@ git branch -d nom-de-la-branche
 - [x] Fonction de calcul du volume total (meubles + volume physique des cartons, marge 15% sur le camion)
 - [x] Détermination taille camion selon seuils de volume
 - [x] Nombre de personnes recommandées selon volume
-- [x] Temps estimé : emballage + chargement + trajet, formaté en `Xh00`
+- [x] Temps estimé : emballage + chargement + trajet, formaté en `Xh00` (trajet : vitesse selon la distance ou durée de l'IGN +20 %, 15 min de pause toutes les 2 h, plusieurs voyages au-delà de 40 m³)
 - [x] Calcul du nombre de cartons par pièce et par type (petit/standard/grand) avec taux de remplissage 80%
-- [x] Estimation du coût des cartons (1,50 €/unité)
+- [x] Estimation du coût des cartons (petit 1 €, standard 1,50 €, grand 2,50 €)
 - [x] CSS : grille de cartes colorées, section cartons avec total
 - [x] Estimation budgétaire solo vs pro (location camion + carburant + cartons / prix au m³ pro)
 - [x] Fonctions de calcul extraites dans `src/utils/calculs.js` et partagées avec App.jsx et Comparaison.jsx
@@ -359,6 +372,14 @@ git branch -d nom-de-la-branche
 - [x] Testé en conditions réelles avec Narrator et NVDA
 - [x] Push + Pull Request + Merge dans `main`
 
+### ✅ Étape 14 — Améliorations de décembre 2026
+
+- [x] Appels API et logique sortis des composants (`services/` et hooks)
+- [x] Checklist recalculée quand la date change
+- [x] Titre limité à 50 caractères (front et API)
+- [x] Historique des dates affiché sous la date (#41)
+- [x] Calcul du trajet entre deux adresses, avec suggestions (#40)
+
 ---
 
 ## 🔧 Backend & Middleware — feuille de route
@@ -367,13 +388,13 @@ git branch -d nom-de-la-branche
 
 ### Contexte du projet
 
-Backend d'une webapp de simulation de déménagement. Le frontend (React/Vite) est déjà construit et stocke actuellement les données en local (state React). Objectif du backend : persister les données par utilisateur, sécuriser l'accès, documenter l'API.
+Backend d'une webapp de simulation de déménagement. Le frontend (React/Vite) enregistre ses données par l'API. Objectif du backend : persister les données par utilisateur, sécuriser l'accès, documenter l'API.
 
 Stack imposée : Node.js + Express, MySQL/MariaDB, JWT, Swagger. Tests avec Vitest.
 
 ### Conventions à respecter
 
-- Requêtes SQL préparées uniquement (paramètres `?`), jamais de concaténation directe → protection injection SQL.
+- Accès à la base uniquement par Prisma (valeurs toujours séparées de la requête) → protection injection SQL.
 - Mots de passe hachés avec bcrypt, jamais en clair.
 - JWT contient uniquement `userId`, aucune donnée sensible.
 - Secrets (identifiants BDD, clé JWT) dans `.env`, jamais dans le code.
@@ -391,27 +412,18 @@ Stack imposée : Node.js + Express, MySQL/MariaDB, JWT, Swagger. Tests avec Vite
 - [x] Variables sensibles dans `.env`
 - [x] Push + Pull Request + Merge dans `main`
 
-Critère de réussite : `http://localhost:3000/api/test` renvoie un JSON de test. ✅
+Critère de réussite (route de test supprimée depuis) : `http://localhost:3000/api/test` renvoie un JSON de test. ✅
 
 ### ✅ ÉTAPE 2 — Base de données MySQL/MariaDB (TERMINÉE)
 
 **But** : stockage permanent des données. Exigence cahier des charges (SGBD + SQL).
 
-- [x] Base et tables créées (`server/database/schema.sql`)
-- [x] `mysql2` installé, `db.js` avec un pool de connexion lisant les variables `.env`
+- [x] Base et tables créées (`server/database/schema.sql`, **obsolète** : remplacé par Prisma Migrate, ne plus le modifier)
+- [x] `mysql2` et `db.js` (remplacés depuis par Prisma et `config/prisma.js`)
 - [x] Toutes les clés étrangères en `ON DELETE CASCADE`
 - [x] Push + Pull Request + Merge dans `main`
 
-Schéma des tables :
-
-```sql
-users (id, email UNIQUE, mot_de_passe [hash bcrypt], nom, date_creation)
-demenagements (id, user_id FK, date_demenagement, type_profil, distance_km, etage, ascenseur, parking, date_creation)
-pieces (id, demenagement_id FK, nom)
-objets_inventaire (id, piece_id FK, nom, volume, quantite)
-objets_personnels (id, user_id FK, nom, volume)
-checklist_items (id, demenagement_id FK, titre, description, date_limite, type, complete)
-```
+Schéma des tables : voir `server/prisma/schema.prisma` et le diagramme du README.
 
 Rappel : le catalogue des ~500 objets prédéfinis RESTE dans un fichier frontend (donnée de référence statique), il ne va PAS en BDD. Seules les données créées par l'utilisateur sont persistées.
 
@@ -427,7 +439,7 @@ Critère de réussite : une route de test lit la BDD sans erreur. ✅ (testée p
 - [x] Middleware `verifierToken` (`server/middleware/verifierToken.js`) : lit le token dans `Authorization: Bearer ...`, le vérifie, met `req.userId`, appelle `next()` ; sinon 401
 - [x] Push + Pull Request + Merge dans `main`
 
-Regex mot de passe complexe (min 8 car, majuscule, minuscule, chiffre, spécial) — prévue, pas encore branchée sur `/register` :
+Regex mot de passe complexe (min 8 car, majuscule, minuscule, chiffre, spécial) — vérifiée par `/register` (`utils/validation.js`) :
 
 ```js
 /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
@@ -435,81 +447,54 @@ Regex mot de passe complexe (min 8 car, majuscule, minuscule, chiffre, spécial)
 
 Critère de réussite : inscription, connexion, réception d'un token, accès à une route protégée avec ce token. ✅ (testé avec Thunder Client)
 
-### 🟡 ÉTAPE 4 — Routes API (CRUD) — en cours (`feature/routes-crud`)
+### ✅ ÉTAPE 4 — Routes API (CRUD) (TERMINÉE)
 
-**But** : cœur fonctionnel — créer/lire/modifier/supprimer les données utilisateur.
+- [x] CRUD complet : `demenagements`, `pieces`, `objets`, `objets-personnels`, `checklist`
+- [x] Toutes les routes protégées par `verifierToken` et filtrées par `req.userId`
+- [x] Une donnée d'un autre utilisateur renvoie 404
 
-À faire, pour chaque ressource (`demenagements`, `pieces`, `objets_inventaire`, `objets_personnels`, `checklist_items`) :
+### ✅ ÉTAPE 5 — Middlewares transverses (TERMINÉE)
 
-```
-GET    /api/<ressource>       → lire (filtré par req.userId)
-GET    /api/<ressource>/:id   → lire un élément
-POST   /api/<ressource>       → créer
-PUT    /api/<ressource>/:id   → modifier
-DELETE /api/<ressource>/:id   → supprimer
-```
+- [x] Validation des données dans les services → 400 avec un message clair
+- [x] `gestionErreurs` centralisé en fin de chaîne
+- [x] CORS limité à `FRONT_URL` (#38) ; le serveur refuse de démarrer si la variable manque
 
-Règles :
+### ✅ ÉTAPE 6 — Documentation Swagger (TERMINÉE)
 
-- Toutes protégées par le middleware `verifierToken`
-- Filtrer systématiquement par `req.userId`
-- Requêtes préparées (paramètres `?`)
-- try/catch avec code d'erreur approprié (400 données invalides, 401 non authentifié, 404 introuvable, 500 erreur serveur)
+- [x] `swagger-ui-express` + `swagger-jsdoc`, blocs `@swagger` dans les routes
+- [x] Page exposée sur `/api-docs`
 
-Critère de réussite : CRUD complet testable via Postman/Thunder Client.
+### ✅ ÉTAPE 7 — Connexion frontend ↔ backend (TERMINÉE)
 
-### ⬜ ÉTAPE 5 — Middlewares transverses
+- [x] Token JWT gardé dans `localStorage` et envoyé dans `Authorization`
+- [x] Sauvegarde automatique du profil, 1 seconde après la dernière modification
+- [x] Proxy Vite : `/api` → `http://localhost:5000`
+- [x] Le catalogue d'objets reste dans le front
 
-**But** : robustesse et sécurité de l'API.
+### ✅ ÉTAPE 8 — Tests unitaires (TERMINÉE)
 
-À faire :
+- [x] Front : 28 tests sur `utils/calculs.js`
+- [x] Back : 20 tests (mot de passe, `verifierToken`, historique, trajet)
 
-- CORS (déjà en place étape 1) — restreindre au domaine du front en production
-- Validation des données entrantes (manuelle ou `express-validator`) : renvoyer 400 si invalide
-- Middleware de gestion d'erreurs centralisé en fin de chaîne (log + réponse propre, pas de crash)
+### ✅ ÉTAPE 9 — Historique des dates (#36)
 
-Critère de réussite : des données invalides renvoient un message clair, pas un crash.
+- [x] Table `historique_dates` remplie par le trigger `apres_modif_date`, seulement si la date change
+- [x] `GET /api/demenagements/:id/historique`
 
-### ⬜ ÉTAPE 6 — Documentation Swagger
+### ✅ ÉTAPE 10 — Distance et durée du trajet (#40)
 
-**But** : exigence cahier des charges. Page interactive documentant l'API.
+- [x] `server/clients/ignClient.js` : géocodage et itinéraire (délai maximum 8 s, 503 en cas de panne)
+- [x] `POST /api/trajets` et `POST /api/trajets/adresses`
+- [x] Colonne `demenagements.duree_min` ; les adresses ne sont pas enregistrées
 
-À faire :
+### 🗃️ Prisma Migrate — règles
 
-- Installer `swagger-ui-express swagger-jsdoc`
-- Configurer Swagger dans `server.js`
-- Documenter chaque route via commentaires `@swagger`
-- Exposer sur `/api-docs`
+- Un changement de la base = modifier `schema.prisma` + une nouvelle migration dans `server/prisma/migrations/`
+- Ne jamais modifier une migration déjà appliquée, ne jamais accepter un `reset` (il efface les données)
+- Un trigger s'écrit à la main dans la migration : `schema.prisma` ne sait pas le décrire
+- Après récupération du code : `npx prisma migrate deploy` puis `npx prisma generate` (dans `server/`)
 
-Critère de réussite : `/api-docs` affiche et permet de tester toutes les routes.
-
-### ⬜ ÉTAPE 7 — Connexion frontend ↔ backend
-
-**But** : relier les deux mondes, remplacer le stockage local par la BDD.
-
-À faire :
-
-- Remplacer les `useState` de données par des appels `fetch` à l'API
-- Stocker le token JWT côté front après login, l'envoyer dans le header `Authorization` des requêtes protégées
-- Gérer états de chargement et erreurs
-- Le catalogue d'objets reste dans le fichier front (ne passe pas par l'API)
-
-Critère de réussite : créer un déménagement, rafraîchir la page, il est toujours là.
-
-### ⬜ ÉTAPE 8 — Tests unitaires (Vitest)
-
-**But** : exigence cahier des charges ("tester les comportements anormaux").
-
-À faire :
-
-- Installer `vitest` (dev)
-- Tester en priorité les fonctions de calcul (volume, cartons, budget) — elles sont pures, faciles à tester
-- Se concentrer sur les cas anormaux : inventaire vide, valeurs négatives, données manquantes
-- Ne pas viser 100% de couverture : une dizaine de tests pertinents suffit
-
-Critère de réussite : `npm run test` tout en vert.
-
-### 🟡 Refactor — Architecture en couches + ORM Prisma (`refactor/architecture-prisma`)
+### ✅ Refactor — Architecture en couches + ORM Prisma (TERMINÉ)
 
 **But** : séparer les responsabilités et ne plus écrire de SQL à la main dans les routes.
 
@@ -518,12 +503,13 @@ server/
 ├── server.js            → point d'entrée (dotenv + app.listen)
 ├── app.js               → config Express (cors, json, swagger, routes, gestion d'erreurs)
 ├── config/prisma.js     → instance unique de PrismaClient (adapter MariaDB)
-├── prisma/schema.prisma → modèles = tables de la BDD (remplace les requêtes SQL)
+├── prisma/              → schema.prisma (modèles = tables) + migrations/
 ├── prisma.config.js     → config du CLI Prisma (URL de connexion depuis .env)
 ├── routes/              → URL + méthode HTTP → contrôleur (+ doc Swagger)
 ├── controllers/         → lit req, appelle le service, renvoie res
 ├── services/            → logique métier : validation (400), propriété (404), bcrypt/JWT
 ├── repositories/        → accès BDD via Prisma, filtré par userId
+├── clients/             → appels aux services externes (IGN)
 ├── middleware/          → verifierToken, gestionErreurs (centralisé)
 └── utils/               → HttpError, conversions (types JSON → Prisma), validation
 ```
@@ -532,58 +518,25 @@ Flux d'une requête : `route → (verifierToken) → controller → service → 
 Une erreur levée (`throw new HttpError(404, '...')`) remonte toute seule jusqu'à `gestionErreurs` (Express 5 gère les `async`, plus besoin de `try/catch` partout).
 
 - [x] Prisma 7 installé (`prisma`, `@prisma/client`, `@prisma/adapter-mariadb`), `mysql2` et `db.js` supprimés
-- [x] `schema.prisma` écrit pour correspondre aux tables existantes (vérifié avec `prisma db pull`) — aucune migration nécessaire
+- [x] `schema.prisma` écrit pour correspondre aux tables existantes (vérifié avec `prisma db pull`) — base existante déclarée ensuite comme migration de départ (`0_init`)
 - [x] `relationMode = "prisma"` : les tables sont en **MyISAM** (pas de clés étrangères réelles) → Prisma applique lui-même les `ON DELETE CASCADE`
 - [x] Réponses JSON identiques à l'ancienne API (le frontend ne change pas), sauf email déjà utilisé → 409 au lieu de 500
 - [x] Testé : CRUD complet + cas d'erreur (400/401/404/409) + suppression en cascade
 
-### Ordre & dépendances
-
-```
-1 Serveur → 2 BDD → 3 Auth → 4 CRUD → 5 Middlewares → 6 Swagger → 7 Connexion front-back
-8 Tests : en parallèle dès que des fonctions existent
-```
-
-Tester chaque étape (Postman/Thunder Client pour les routes) avant de passer à la suivante.
-
 ---
 
-## 🗄️ Schéma de base de données (réflexion)
+## 🗄️ Schéma de base de données
 
-> Pas encore créé en SQL, juste la réflexion des tables nécessaires.
-
-```
-users
-- id, email, mot_de_passe (hashé), nom, date_creation
-
-demenagements
-- id, user_id (FK), date_demenagement, type_profil,
-  distance_km, etage, ascenseur, parking, date_creation
-
-pieces
-- id, demenagement_id (FK), nom
-
-objets_inventaire
-- id, piece_id (FK), nom, volume, quantite
-
-objets_predefinis (catalogue fixe)
-- id, nom, categorie, volume_standard
-
-checklist_items
-- id, demenagement_id (FK), titre, description,
-  date_limite, type, complete
-```
-
-Relations :
+Source : `server/prisma/schema.prisma`. Diagramme complet dans le README.
 
 ```
 users (1) ──→ (N) demenagements
+users (1) ──→ (N) objets_personnels
 demenagements (1) ──→ (N) pieces
-pieces (1) ──→ (N) objets_inventaire
 demenagements (1) ──→ (N) checklist_items
+demenagements (1) ──→ (N) historique_dates
+pieces (1) ──→ (N) objets_inventaire
 ```
-
-**Prochaine étape BDD :** dessiner un vrai MCD/MLD une fois le frontend des onglets Inventaire/Calculs terminé.
 
 ---
 
@@ -648,7 +601,8 @@ demenagements (1) ──→ (N) checklist_items
 
 ## 📝 Notes / questions en attente
 
-- Aucune en attente actuellement — tous les points de conformité au cahier des charges sont clarifiés.
+- Norme Airbnb : l'installer, ou garder les règles recommandées et le justifier.
+- Hébergement (#39) : hors du périmètre pour l'instant.
 
 ---
 
@@ -656,10 +610,9 @@ demenagements (1) ──→ (N) checklist_items
 
 ### Déménagement professionnel — prix au m³
 
-- Fourchette : **30 à 90 €/m³** selon volume, distance et services inclus
-- Formule retenue : `proMin = volume * 35` / `proMax = volume * 90`
-- Ajustement distance : > 100 km → ×1.5 / > 300 km → ×2
-- Ajustement étage sans ascenseur : ×1.30 (+25 à 35%)
+- 3 formules : Économique 35–60 €/m³, Standard 50–100 €/m³, Tout compris 60–160 €/m³
+- Distance par tranches : 2,50 €/km (0–50), 2,00 € (51–200), 1,70 € (201–500), 1,40 € (> 500)
+- Étage ≥ 3 sans ascenseur : ×1.30 ; parking non accessible : ×1.15
 
 ### Déménagement solo — location camion
 
