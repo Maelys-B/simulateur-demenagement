@@ -29,6 +29,8 @@ router.use(verifierToken);
  *                 type: string
  *               distance_km:
  *                 type: integer
+ *               duree_min:
+ *                 type: integer
  *               etage:
  *                 type: integer
  *               ascenseur:
@@ -145,6 +147,8 @@ router.get('/:id/historique', demenagementController.listerHistorique);
  *               type_profil:
  *                 type: string
  *               distance_km:
+ *                 type: integer
+ *               duree_min:
  *                 type: integer
  *               etage:
  *                 type: integer

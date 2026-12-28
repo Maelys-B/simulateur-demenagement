@@ -7,6 +7,7 @@ import { LONGUEUR_MAX_TITRE } from '../utils/limites';
 const PROFIL_PAR_DEFAUT = {
   type: 'solo',
   distance: '',
+  dureeMin: null,
   etage: '',
   ascenseur: false,
   parking: false,
@@ -36,6 +37,7 @@ export default function useDemenagement() {
     setProfil({
       type: d.type_profil || 'solo',
       distance: d.distance_km ?? '',
+      dureeMin: d.duree_min ?? null,
       etage: d.etage ?? '',
       ascenseur: !!d.ascenseur,
       parking: !!d.parking,
