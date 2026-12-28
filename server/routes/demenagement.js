@@ -94,6 +94,31 @@ router.get('/:id', demenagementController.trouver);
 
 /**
  * @swagger
+ * /api/demenagements/{id}/historique:
+ *   get:
+ *     summary: Liste les changements de date d'un déménagement, du plus récent au plus ancien
+ *     tags: [Demenagements]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: id du déménagement
+ *     responses:
+ *       200:
+ *         description: Liste des changements de date
+ *       401:
+ *         description: Non authentifié
+ *       404:
+ *         description: Déménagement introuvable
+ *       500:
+ *         description: Erreur serveur
+ */
+router.get('/:id/historique', demenagementController.listerHistorique);
+
+/**
+ * @swagger
  * /api/demenagements/{id}:
  *   put:
  *     summary: Modifie un déménagement

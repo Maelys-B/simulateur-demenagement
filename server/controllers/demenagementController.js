@@ -14,6 +14,10 @@ async function trouver(req, res) {
   res.json({ demenagement });
 }
 
+async function listerHistorique(req, res) {
+  res.json(await demenagementService.listerHistorique(req.userId, req.params.id));
+}
+
 async function modifier(req, res) {
   await demenagementService.modifier(req.userId, req.params.id, req.body);
   res.json({ message: 'Changement effectué' });
@@ -24,4 +28,4 @@ async function supprimer(req, res) {
   res.json({ message: 'Le déménagement est supprimé' });
 }
 
-module.exports = { creer, lister, trouver, modifier, supprimer };
+module.exports = { creer, lister, trouver, listerHistorique, modifier, supprimer };

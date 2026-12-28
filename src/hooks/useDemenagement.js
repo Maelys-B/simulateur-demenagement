@@ -28,6 +28,7 @@ export default function useDemenagement() {
   });
 
   const dateSauvegardee = useRef(null);
+  const [dateEnregistree, setDateEnregistree] = useState('');
 
   function appliquerDemenagement(d) {
     dateSauvegardee.current = d.date_demenagement.slice(0, 10);
@@ -115,6 +116,7 @@ export default function useDemenagement() {
     timeoutSauvegarde.current = setTimeout(() => {
       demenagementService
         .sauvegarder(demenagementId, { titre, profil, formule, melangerCartons })
+        .then(() => setDateEnregistree(profil.dateDemenagement))
         .catch(console.error);
 
       const date = profil.dateDemenagement;
@@ -155,6 +157,7 @@ export default function useDemenagement() {
     profil,
     setProfil,
     changerDate,
+    dateEnregistree,
     pieces,
     setPieces,
     taches,

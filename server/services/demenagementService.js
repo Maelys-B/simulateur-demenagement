@@ -1,4 +1,5 @@
 const demenagementRepository = require('../repositories/demenagementRepository');
+const historiqueDateRepository = require('../repositories/historiqueDateRepository');
 const HttpError = require('../utils/HttpError');
 const { versEntier, versDate, versBooleen, versTexte, versId } = require('../utils/conversions');
 
@@ -61,6 +62,11 @@ async function trouver(userId, idParam) {
   return demenagement;
 }
 
+async function listerHistorique(userId, idParam) {
+  const { id } = await trouver(userId, idParam);
+  return historiqueDateRepository.listerParDemenagement(id);
+}
+
 async function modifier(userId, idParam, corps) {
   const id = versId(idParam, INTROUVABLE);
   const donnees = preparerDonnees(corps);
@@ -80,4 +86,4 @@ async function supprimer(userId, idParam) {
   }
 }
 
-module.exports = { creer, lister, trouver, modifier, supprimer };
+module.exports = { creer, lister, trouver, listerHistorique, modifier, supprimer };
