@@ -36,6 +36,7 @@ model Demenagement {
   user              User            @relation(fields: [user_id], references: [id], onDelete: Cascade)
   pieces            Piece[]
   checklist_items   ChecklistItem[]
+  historique_dates  HistoriqueDate[]
 
   @@index([user_id])
   @@map("demenagements")
@@ -91,4 +92,16 @@ model ChecklistItem {
 
   @@index([demenagement_id])
   @@map("checklist_items")
+}
+
+model HistoriqueDate {
+  id                Int          @id @default(autoincrement())
+  demenagement_id   Int
+  ancienne_date     DateTime?    @db.Date
+  nouvelle_date     DateTime?    @db.Date
+  date_modification DateTime?    @default(now()) @db.DateTime(0)
+  demenagement      Demenagement @relation(fields: [demenagement_id], references: [id], onDelete: Cascade)
+
+  @@index([demenagement_id])
+  @@map("historique_dates")
 }

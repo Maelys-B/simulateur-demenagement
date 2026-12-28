@@ -41,6 +41,7 @@ function App() {
     profil,
     setProfil,
     changerDate,
+    dateEnregistree,
     pieces,
     setPieces,
     taches,
@@ -135,6 +136,8 @@ function App() {
       <div className="app-wrapper">
         <div inert={popupProfilOuvert}>
           <Header
+            demenagementId={demenagementId}
+            dateEnregistree={dateEnregistree}
             titre={titre}
             setTitre={setTitre}
             dateDemenagement={profil.dateDemenagement}

@@ -9,6 +9,10 @@ export async function trouver(id) {
   return data.demenagement ?? null;
 }
 
+export function listerHistorique(id) {
+  return requete(`/demenagements/${id}/historique`);
+}
+
 export async function creer(nom, dateDemenagement) {
   const data = await requete('/demenagements', {
     method: 'POST',

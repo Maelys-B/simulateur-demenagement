@@ -1,0 +1,52 @@
+.historique {
+  margin-top: var(--spacing-sm);
+  font-size: var(--font-size-base);
+  color: var(--color-text-muted);
+}
+
+.historique-bouton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.historique-bouton:hover {
+  color: var(--color-text);
+}
+
+.historique-liste {
+  max-height: 180px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.historique-liste li {
+  padding: var(--spacing-sm) 0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.historique-liste li:last-child {
+  border-bottom: none;
+}
+
+.historique-moment {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.historique-vide,
+.historique-erreur {
+  padding: var(--spacing-xs) 0;
+}
+
+.historique-erreur {
+  color: var(--color-danger);
+}

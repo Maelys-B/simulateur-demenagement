@@ -1,5 +1,6 @@
 import { Calendar, Download, Trash2, Truck, User } from 'lucide-react';
 import { LONGUEUR_MAX_TITRE } from '../../utils/limites';
+import HistoriqueDates from '../HistoriqueDates/HistoriqueDates';
 
 function placerCurseurALaFin(element) {
   const selection = window.getSelection();
@@ -8,6 +9,8 @@ function placerCurseurALaFin(element) {
 }
 
 export default function Header({
+  demenagementId,
+  dateEnregistree,
   titre,
   setTitre,
   dateDemenagement,
@@ -70,6 +73,11 @@ export default function Header({
             />
           </div>
         </div>
+        <HistoriqueDates
+          key={demenagementId}
+          demenagementId={demenagementId}
+          dateEnregistree={dateEnregistree}
+        />
       </div>
 
       <div className="header-actions">
